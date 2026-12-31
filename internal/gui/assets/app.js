@@ -832,9 +832,9 @@ function renderAgents() {
     const sw = connectable(a) ? connectSwitch(a) : null;
     if (kind) {
       // Claude Code's tiers, subagents and auto mode have rows of their own
-      // when opened
-      if (kindOf(a) === "claude") {
-        for (const f of a.fields.filter((f) => TIERS.includes(f.label) || f.label === "subagents" || f.label === SUB_EFFORT || f.label === AUTO_MODE || f.label === ADVISOR)) extras.querySelector(`[data-key="${CSS.escape(f.key)}"]`)?.remove();
+      // when opened, and Claude Desktop's tiers and subagents
+      if (/^claude(-desktop)?$/.test(kindOf(a))) {
+        for (const f of a.fields.filter((f) => TIERS.includes(f.label) || f.label === "subagents" || f.label === SUB_EFFORT || f.label === SUB_MODEL || f.label === AUTO_MODE || f.label === ADVISOR)) extras.querySelector(`[data-key="${CSS.escape(f.key)}"]`)?.remove();
         extras.querySelector('[data-key="tiers"]')?.remove();
       }
       row.append(agentHandle(a, row, inFold), who);
@@ -2430,6 +2430,7 @@ function connectPanel(a, { fields, fieldBtn }) {
     kv(t("In {agent}", { agent: a.name }), ...parts);
   } else if (menuFromList(a)) window.agentMenuRows?.(a, kv, line); // agentabout.js
   else if (AIR_KINDS.has(kindOf(a))) kv(t("In {agent}", { agent: a.name }), ...airSaid(a, line));
+  if (a.id === "claude-desktop") window.desktopTierRows?.(a, kv, line, fieldBtn); // agentabout.js
   // Claude Magpie.app (#5671), macOS only
   if (a.id === "claude-desktop" && a.isolated) kv(t("Separate app"), desktopIsolatedLine(a.isolated), ...(a.isolated.on ? [isoLazy("desktopIsolatedMore", a.isolated)] : []));
   // Hermes's other profiles and its side tasks' models, drawn by

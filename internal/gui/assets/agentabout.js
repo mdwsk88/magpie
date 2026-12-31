@@ -72,6 +72,46 @@ window.agentMenuRows = function (a, kv, line) {
   kv(t("In {agent}", { agent: a.name }), ...p);
 };
 
+// desktopTierRows: the model each tier of Claude Desktop's Code tab runs on,
+// a line each as Claude Code's are, then its subagents'. They were squares
+// with no words, under New sessions, and the tiers a menu behind one of
+// them, though the subagents' own words send the reader to "Tiers".
+window.desktopTierRows = function (a, kv, line, fieldBtn) {
+  const drawn = (f) => f.options.length || f.value;
+  // unset, a line says so and its title what runs then: Desktop has no
+  // model here for a tier to be the same as
+  const pick = (f, none, why) => {
+    const b = fieldBtn(f, "ag-pick");
+    if (!f.value) {
+      b.querySelector(":scope > .ic")?.remove();
+      b.querySelector(":scope > .v").textContent = none;
+    }
+    b.title = t("{label}: {value}", { label: t(f.label), value: f.value ? optionFor(f, f.value)?.label || f.value : none }) + "\n" + why;
+    b.setAttribute("aria-label", b.title);
+    return b;
+  };
+  const tiers = a.fields.filter((f) => TIERS.includes(f.label) && drawn(f));
+  const rows = tiers.map((f) => {
+    const l = line(el("span", "ag-tier", f.label[0].toUpperCase() + f.label.slice(1)), pick(f, t("Not set"), t(f.value ? DESKTOP_TIERS_FOOT : "the chat's model; for a Claude chat, its provider's model of the tier")));
+    if (f.label === "haiku") l.append(el("span", "ag-hint", t("also for small background tasks")));
+    return l;
+  });
+  if (tiers.length) rows.push(line(el("span", "ag-hint", t(DESKTOP_TIERS_FOOT))));
+  const sub = a.fields.find((f) => f.label === SUB_MODEL), e = a.fields.find((f) => f.label === SUB_EFFORT && drawn(f));
+  if (sub && (drawn(sub) || e)) {
+    const l = line(el("span", "ag-tier", t("Subagents")), pick(sub, t(LEADS_PICK), t(sub.value ? SUB_MODEL_SET : DESKTOP_SUB_UNSET)));
+    if (e) {
+      const b = fieldBtn(e, "ag-eff");
+      // as the slider says it once moved
+      b.title = t("{label}: {value}", { label: t(e.label), value: e.value ? effortName(optionFor(e, e.value) || { value: e.value }) : levelUnset(a) });
+      b.setAttribute("aria-label", b.title);
+      l.append(b);
+    }
+    rows.push(l);
+  }
+  if (rows.length) kv(t("Tiers"), ...rows);
+};
+
 window.agentAboutPanel = function (a) {
   const box = el("div", "ag-exp ag-exp-about");
   const settings = el("div", "ag-settings");
